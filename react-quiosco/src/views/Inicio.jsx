@@ -10,7 +10,11 @@ export default function Inicio() {
 
   // consulta SWR
   const fetcher = () => {
-    return clienteAxios('/api/productos').then(respuesta => respuesta.data)
+    return clienteAxios('/api/productos', {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('AUTH_TOKEN')}`
+      }
+    }).then(respuesta => respuesta.data)
   }
   const { data, error, isLoading } = useSWR('/api/productos', fetcher, {
     refreshInterval: 1000 * 10 // Actualiza cada 10 segundos
@@ -30,6 +34,7 @@ export default function Inicio() {
           <Producto
             key={producto.imagen}
             producto={producto}
+            botonAgregar={true}
           />
         ))}
       </div>

@@ -64,7 +64,13 @@ export const useAuth = ({ middleware, url }) => {
         if(middleware === 'guest' && url && user) {
             navigate(url)
         }
-        else if (middleware === 'auth' && error && !user) {
+        if(middleware === 'auth' && user && user.admin) {
+            navigate('/admin')
+        }
+        if(middleware === 'admin' && user && !user.admin) {
+            navigate('/')
+        }
+        if (middleware === 'auth' && error && !user) {
             navigate('/auth/login')
         }
     }, [user, error]);

@@ -2,10 +2,10 @@ import React from 'react'
 import { formatearDinero } from '../helpers';
 import useQuiosco from '../hooks/useQuiosco';
 
-export default function Producto({ producto }) {
+export default function Producto({ producto, botonAgregar = false, botonDisponible = false }) {
 
     const { nombre, imagen, precio } = producto;
-    const { handleClickModal, handleSetProducto } = useQuiosco();
+    const { handleClickModal, handleSetProducto, handleClickProductoAgotado } = useQuiosco();
 
   return (
     <div className='border p-4 shadow-md rounded-lg bg-white hover:scale-105 transition-transform duration-300'>
@@ -36,7 +36,7 @@ export default function Producto({ producto }) {
       <div className='text-center p-5'>
         <h2 className='font-bold text-lg'>{nombre}</h2>
         <p className='mt-2 text-amber-600 font-black text-2xl'>{formatearDinero(precio)}</p>
-
+        {botonAgregar && (
         <button 
           type='button'
           className='mt-4 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded transition-colors duration-300 cursor-pointer'
@@ -47,6 +47,18 @@ export default function Producto({ producto }) {
         >
           Agregar al carrito
         </button>
+        )}
+        {botonDisponible && (
+        <button 
+          type='button'
+          className='mt-4 bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded transition-colors duration-300 cursor-pointer'
+          onClick={() => {
+            handleClickProductoAgotado(producto.id);
+          }}
+        >
+          Producto Agotado
+        </button>
+        )}
       </div>
     </div>
   )

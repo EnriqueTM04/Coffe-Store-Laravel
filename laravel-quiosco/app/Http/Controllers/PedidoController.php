@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\PedidoCollection;
 use App\Models\Pedido;
+use App\Models\PedidoProducto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,7 +15,7 @@ class PedidoController extends Controller
      */
     public function index()
     {
-        // 
+        return new PedidoCollection(Pedido::with('user')->with('productos')->where('estado', '0')->get());
     }
 
     /**
@@ -27,8 +29,29 @@ class PedidoController extends Controller
         $pedido->total = $request->total;
         $pedido->save();
 
+        // Obtener id del pedido
+        $id = $pedido->id;
+
+        // obtener productos
+        $productos = $request->productos;
+
+        // formatear un arreglo
+        $pedido_producto = [];
+        foreach($productos as $producto){
+           $pedido_producto[] = [
+                'pedido_id' => $id,
+                'producto_id' => $producto['id'],
+                'cantidad' => $producto['cantidad'],
+                'created_at' => now(),
+                'updated_at' => now()
+           ];
+        }
+
+        // almacenar en bd
+        PedidoProducto::insert($pedido_producto);
+
         return [
-            'message' => 'Pedido almacenado correctamente'
+            'message' => 'Pedido almacenado correctamente, listo para preparar'
         ];
     }
 
@@ -45,7 +68,11 @@ class PedidoController extends Controller
      */
     public function update(Request $request, Pedido $pedido)
     {
-        //
+        $pedido->estado = 1;
+        $pedido->save();
+        return [
+            'pedido' => $pedido
+        ];
     }
 
     /**
